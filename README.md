@@ -1,203 +1,164 @@
-# Mino-Santy-Sistema-Distribuido-en-3-Capas-
-TP - Arquitectura Distribuida con 3 Máquinas Virtuales Linux
-Descripción del Proyecto
+# Sistema Distribuido en 3 Máquinas Virtuales
 
-Este trabajo práctico consistió en la implementación de una arquitectura distribuida utilizando 3 máquinas virtuales Linux configuradas en VirtualBox.
+## TP — Arquitectura Distribuida en 3 Capas
 
-El objetivo principal fue separar las responsabilidades del sistema en distintos servidores:
+### Resumen del proyecto
 
-VM1 → Servidor de Base de Datos
-VM2 → Servidor Backend/API
-VM3 → Servidor Frontend Web
+Este trabajo práctico presenta una implementación de arquitectura distribuida usando tres máquinas virtuales Linux en VirtualBox. El sistema se divide en capas de base de datos, backend y frontend, demostrando comunicación interna, seguridad de red y despliegue de servicios.
 
-Cada máquina cumple una función específica y se comunica mediante una red interna configurada manualmente.
+### Objetivos principales
 
-Tecnologías Utilizadas
-Virtualización
-Oracle VirtualBox
-Ubuntu Server 24.04
-Base de Datos
-MariaDB
-Backend
-Node.js
-Express
-mysql2
-cors
-Frontend
-Apache2
-HTML5
-CSS3
-JavaScript
-Fetch API
-Infraestructura Implementada
-Máquina Virtual	Función	IP
-VM1-DB	Servidor Base de Datos	192.168.50.15
-VM2-BACKEND	API Backend	192.168.50.16
-VM3-FRONTEND	Servidor Web Apache	192.168.50.17
-Paso 1 - Instalación de Ubuntu Server
+- Separar responsabilidades entre servidores
+- Implementar comunicación segura en red interna
+- Desplegar un backend API y un frontend web
+- Integrar persistencia con MariaDB
 
-Se descargó e instaló Ubuntu Server 24.04 en una máquina virtual base.
+## Arquitectura de la solución
 
-Durante la instalación:
+- **VM1**: Servidor de Base de Datos (MariaDB)
+- **VM2**: Servidor Backend / API (Node.js + Express)
+- **VM3**: Servidor Frontend Web (Apache2)
 
-Se configuró usuario y contraseña
-Se habilitó OpenSSH Server
-No se instalaron paquetes adicionales
-Paso 2 - Creación de Máquinas Virtuales
+Cada máquina tiene una función específica y se conecta por medio de una red interna llamada `red-alumnos`.
 
-Se creó una máquina virtual base denominada:
+## Tecnologías utilizadas
 
-Ubuntu_Base
+- Oracle VirtualBox
+- Ubuntu Server 24.04
+- MariaDB
+- Node.js
+- Express
+- mysql2
+- cors
+- Apache2
+- HTML5
+- CSS3
+- JavaScript
+- Fetch API
 
-Configuración utilizada:
+## Mapa de infraestructura
 
-Recurso	Configuración
-RAM	4096 MB
-CPU	2 Núcleos
-Disco	25 GB
-Red Adaptador 1	NAT
-Red Adaptador 2	Red Interna
+| Máquina Virtual | Función                | IP              |
+| --------------- | ---------------------- | --------------- |
+| VM1-DB          | Servidor Base de Datos | `192.168.50.15` |
+| VM2-BACKEND     | API Backend            | `192.168.50.16` |
+| VM3-FRONTEND    | Servidor Web Apache    | `192.168.50.17` |
 
-Posteriormente se clonó la máquina para obtener:
+## Configuración principal
 
-VM1-DB
-VM2-BACKEND
-VM3-FRONTEND
-Paso 3 - Configuración de Red
+### Red y máquinas virtuales
 
-Se utilizaron dos adaptadores de red:
+- Nodo base: `Ubuntu_Base`
+- RAM: 4096 MB
+- CPU: 2 núcleos
+- Disco: 25 GB
+- Adaptador 1: NAT (acceso a internet)
+- Adaptador 2: Red Interna (`red-alumnos`)
 
-Adaptador 1 → NAT
+### Direcciones IP fijas
 
-Permite acceso a internet.
+Se configuró Netplan en cada VM para establecer IPs estáticas.
 
-Adaptador 2 → Red Interna
+#### Direcciones fijas
 
-Nombre:
+- VM1: `192.168.50.15`
+- VM2: `192.168.50.16`
+- VM3: `192.168.50.17`
 
-red-alumnos
+### SSH y acceso remoto
 
-Esto permitió la comunicación entre las tres máquinas virtuales.
+- Instalación: `sudo apt install openssh-server -y`
+- Port forwarding en VirtualBox:
+  - VM1: `2221`
+  - VM2: `2222`
+  - VM3: `2223`
+- Conexión desde host:
+  - `ssh usuario@localhost -p 2221`
 
-Paso 4 - Configuración de IPs Fijas
+## Configuración de MariaDB (VM1)
 
-Se configuró Netplan manualmente en cada servidor.
+- Instalación: `sudo apt install mariadb-server -y`
+- Base de datos: `escuela`
+- Tabla principal: `alumnos`
 
-Ejemplo:
+### Esquema de la tabla `alumnos`
 
-network:
-  version: 2
-  renderer: networkd
-  ethernets:
-    enp0s3:
-      dhcp4: true
+- `id` INT AUTO_INCREMENT PRIMARY KEY
+- `apellidos` VARCHAR(100)
+- `nombres` VARCHAR(100)
+- `dni` VARCHAR(20) UNIQUE
 
-    enp0s8:
-      dhcp4: false
-      addresses:
-        - 192.168.50.15/24
+### Usuario de acceso remoto
 
-IPs configuradas:
+- `usuario_consulta`@`%`
+- Contraseña: `1234`
+- Privilegios: `GRANT ALL PRIVILEGES ON escuela.*`
 
-VM	IP
-VM1	192.168.50.15
-VM2	192.168.50.16
-VM3	192.168.50.17
+### Conexiones externas
 
-Aplicación:
+- Archivo: `/etc/mysql/mariadb.conf.d/50-server.cnf`
+- Cambio: `bind-address = 0.0.0.0`
+- Reinicio: `sudo systemctl restart mariadb`
 
-sudo netplan apply
-Paso 5 - Configuración de SSH
+## Backend Node.js (VM2)
 
-Se instaló OpenSSH Server:
+- Instalación: `sudo apt install nodejs npm -y`
+- Inicialización: `npm init -y`
+- Dependencias: `npm install express mysql2 cors`
+- Puerto: `3454`
+- Inicio del servidor: `node server.js`
 
-sudo apt install openssh-server -y
+### Endpoints implementados
 
-Se configuró Port Forwarding en VirtualBox.
+- `GET /consultarAlumnos`
+- `POST /grabaAlumnos`
 
-VM	Puerto SSH
-VM1	2221
-VM2	2222
-VM3	2223
+### Funcionalidades del backend
 
-Conexión desde PowerShell:
+- Conexión con MariaDB
+- Registro de alumnos
+- Consulta de alumnos
+- Comunicación entre frontend y base de datos
 
-ssh usuario@localhost -p 2221
-Paso 6 - Configuración de MariaDB (VM1)
+## Frontend Apache (VM3)
 
-Instalación:
+- Instalación: `sudo apt install apache2 -y`
+- Configuración de puerto: `Listen 8080`
+- Reinicio: `sudo systemctl restart apache2`
 
-sudo apt install mariadb-server -y
+### Desarrollo del frontend
 
-Creación de base de datos:
+- Interfaz construida con HTML, CSS y JavaScript
+- Consumo de API mediante Fetch API
+- Registro y consulta de alumnos
+- Presentación dinámico de datos en tabla
 
-CREATE DATABASE escuela;
+### URL de conexión al backend
 
-Creación de tabla:
+- `const API = "http://192.168.50.16:3454"`
 
-CREATE TABLE alumnos (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    apellidos VARCHAR(100),
-    nombres VARCHAR(100),
-    dni VARCHAR(20) UNIQUE
-);
+## Port Forwarding y accesos
 
-Creación de usuario remoto:
+| Servicio        | Host Port | Guest Port |
+| --------------- | --------- | ---------- |
+| Frontend Apache | 8080      | 8080       |
+| Backend Node.js | 3454      | 3454       |
 
-CREATE USER 'usuario_consulta'@'%' IDENTIFIED BY '1234';
+## Resultados alcanzados
 
-Permisos:
+- Registro de alumnos en la aplicación web
+- Consulta de alumnos almacenados en MariaDB
+- Comunicación funcional entre frontend, backend y base de datos
+- Acceso remoto mediante navegador
+- Persistencia de datos en entorno distribuido
 
-GRANT ALL PRIVILEGES ON escuela.* TO 'usuario_consulta'@'%';
-FLUSH PRIVILEGES;
+## Captura del sistema
 
-Habilitación de conexiones externas:
+![Sistema funcionando](img/sistema-funcional2.png)
 
-Archivo:
+## Conclusión
 
-/etc/mysql/mariadb.conf.d/50-server.cnf
-
-Cambio:
-
-bind-address = 0.0.0.0
-
-Reinicio:
-
-sudo systemctl restart mariadb
-Paso 7 - Configuración Backend Node.js (VM2)
-
-Instalación:
-
-sudo apt install nodejs npm -y
-
-Inicialización:
-
-npm init -y
-
-Dependencias instaladas:
-
-npm install express mysql2 cors
-Funciones del Backend
-
-El servidor backend permite:
-
-Conexión con MariaDB
-Registro de alumnos
-Consulta de alumnos
-Comunicación entre frontend y base de datos
-Endpoints Implementados
-Método	Endpoint
-GET	/consultarAlumnos
-POST	/grabaAlumnos
-Puerto utilizado
-3454
-
-Inicio del servidor:
-
-node server.js
-Paso 8 - Configuración Frontend Apache (VM3)
-
-Instalación:
+Este proyecto demostró la implementación exitosa de una arquitectura distribuida real, integrando virtualización, redes internas, SSH, servidores web, API REST y una base de datos relacional. Permite comprender el ciclo completo de servicios distribuidos y su interoperabilidad en un entorno Linux virtualizado.
 
 sudo apt install apache2 -y
 
@@ -213,7 +174,7 @@ Listen 8080
 
 VirtualHost:
 
-<VirtualHost *:8080>
+<VirtualHost \*:8080>
 
 Reinicio:
 
@@ -235,11 +196,11 @@ Conexión al Backend
 const API = "http://192.168.50.16:3454";
 Paso 10 - Port Forwarding
 Frontend Apache
-Host Port	Guest Port
-8080	8080
+Host Port Guest Port
+8080 8080
 Backend Node.js
-Host Port	Guest Port
-3454	3454
+Host Port Guest Port
+3454 3454
 Resultado Final
 
 El sistema final permite:
