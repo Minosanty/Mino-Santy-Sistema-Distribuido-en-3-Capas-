@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Alumnos</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a1e3d 0%, #0d47a1 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #1a1a1a;
+        }
+
+        h1 {
+            color: #00d4ff;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+            text-shadow: 0 2px 4px rgba(0, 212, 255, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        input {
+            display: block;
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            width: 100%;
+            max-width: 350px;
+            border: 2px solid #00bcd4;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background-color: #f0f9fb;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #0288d1;
+            background-color: #e0f7ff;
+            box-shadow: 0 0 10px rgba(2, 136, 209, 0.3);
+        }
+
+        input::placeholder {
+            color: #00a0bf;
+        }
+
+        .buttons-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:first-child {
+            background: linear-gradient(135deg, #00bcd4 0%, #0288d1 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 136, 209, 0.3);
+        }
+
+        button:first-child:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 136, 209, 0.5);
+        }
+
+        button:first-child:active {
+            transform: translateY(0);
+        }
+
+        button:last-child {
+            background: linear-gradient(135deg, #00a8cc 0%, #0097a7 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 152, 167, 0.3);
+        }
+
+        button:last-child:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 152, 167, 0.5);
+        }
+
+        button:last-child:active {
+            transform: translateY(0);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #006994 0%, #0277bd 100%);
+        }
+
+        th {
+            color: #ffffff;
+            padding: 16px;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 0.5px;
+            border-bottom: 3px solid #00bcd4;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e0f2f1;
+            transition: background-color 0.3s ease;
+        }
+
+        tbody tr:nth-child(odd) {
+            background-color: #f8feff;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #e1f5fe;
+        }
+
+        tbody tr:hover {
+            background-color: #b3e5fc;
+            box-shadow: inset 0 1px 3px rgba(0, 188, 212, 0.2);
+        }
+
+        td {
+            padding: 14px 16px;
+            color: #00597a;
+            font-weight: 500;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Sistema de Alumnos</h1>
+
+    <div class="container">
+        <div class="form-group">
+            <input type="text" id="apellidos" placeholder="Apellidos">
+            <input type="text" id="nombres" placeholder="Nombres">
+            <input type="text" id="dni" placeholder="DNI">
+
+            <div class="buttons-group">
+                <button onclick="guardarAlumno()">
+                    Guardar Alumno
+                </button>
+
+                <button onclick="consultarAlumnos()">
+                    Consultar Alumnos
+                </button>
+            </div>
+        </div>
+
+        <table id="tabla">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Apellidos</th>
+                    <th>Nombres</th>
+                    <th>DNI</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+
+        const API = "http://localhost:3454";
+
+        async function guardarAlumno() {
+
+            const apellidos = document.getElementById("apellidos").value;
+            const nombres = document.getElementById("nombres").value;
+            const dni = document.getElementById("dni").value;
+
+            const respuesta = await fetch(API + "/grabaAlumnos", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    apellidos,
+                    nombres,
+                    dni
+                })
+
+            });
+
+            const datos = await respuesta.json();
+
+            alert(datos.mensaje);
+
+        }
+
+        async function consultarAlumnos() {
+
+            const respuesta = await fetch(API + "/consultarAlumnos");
+
+            const datos = await respuesta.json();
+
+            const tbody = document.querySelector("#tabla tbody");
+
+            tbody.innerHTML = "";
+
+            datos.forEach(alumno => {
+
+                tbody.innerHTML += `
+            <tr>
+                <td>${alumno.id}</td>
+                <td>${alumno.apellidos}</td>
+                <td>${alumno.nombres}</td>
+                <td>${alumno.dni}</td>
+            </tr>
+        `;
+
+            });
+
+        }
+
+    </script>
+
+</body>
+
+</html>
